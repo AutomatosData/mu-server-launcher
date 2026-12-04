@@ -9,7 +9,7 @@ O instalador também fica lá, com link fixo para a página de downloads do site
 1. O jogador baixa `AsgardMU-Setup.exe` pelo link do site (GitHub) e instala.
    - Não pede administrador. Pasta padrão: `C:\AsgardMU`. O jogador pode escolher outra pasta.
    - Cria atalho na área de trabalho e no menu Iniciar.
-   - O launcher (Rust + Tauri) é o `AsgardMU.exe` da pasta do jogo. Ele usa o WebView2 do Windows; se faltar, o instalador instala. O launcher oculta as DLLs do jogo, `Data` e `ErrorLog` (`src-tauri/src/dirs.rs`). O jogador vê só `AsgardMU.exe` e os `.ini`.
+   - O launcher (Rust + Tauri) é o `AsgardMU.exe` da pasta do jogo. Ele usa o WebView2 do Windows; se faltar, o instalador instala. O launcher oculta as DLLs do jogo e `Data` (`src-tauri/src/dirs.rs`). A pasta `ErrorLog` fica visível para o jogador.
    - Por cima de uma instalação do launcher antigo (Electron), o instalador apaga a pasta `Launcher\` e mantém o jogo (`src-tauri/installer-hooks.nsh`).
 2. Na primeira abertura, o launcher baixa o cliente completo (partes `.zip`) e extrai na mesma pasta.
    - Se a internet cair, o download continua de onde parou.

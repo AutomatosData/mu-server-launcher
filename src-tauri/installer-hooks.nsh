@@ -40,6 +40,10 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Logs acessíveis em instalações novas e em atualizações.
+  CreateDirectory "$INSTDIR\ErrorLog"
+  SetFileAttributes "$INSTDIR\ErrorLog" NORMAL
+
   ; Launcher Electron 1.0.5+: pasta "Launcher" (o AsgardMU.exe pequeno da raiz já foi trocado)
   ${If} ${FileExists} "$INSTDIR\Launcher\resources\app.asar"
     RMDir /r "$INSTDIR\Launcher"

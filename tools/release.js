@@ -76,6 +76,7 @@ const IGNORE = [
   // Cache das texturas do Jewel Bank: o JewelBank.lua grava a cada login. Vai só a pasta
   // vazia (pastas sem arquivos publicados entram vazias no zip; o Lua não cria a pasta)
   /^data\/custom\/jewelbank\/_tmp\//,
+  /^(paintselect|skinselect)\.dat$/, // caches antigos: agora ficam no Registro do Windows
   /^launcheroption\.if$/, // resolução, conta e idioma do jogador (o launcher cria)
   /^diagnostico_mu\.txt$/, /^main\.bat$/
 ];

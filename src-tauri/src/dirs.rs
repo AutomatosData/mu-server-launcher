@@ -2,7 +2,7 @@
 //
 // O instalador põe o AsgardMU.exe (este programa) na pasta do jogo. As instalações da
 // versão Electron 1.0.5+ tinham o launcher em "<jogo>\Launcher": esse layout ainda é aceito.
-// A pasta do jogo fica limpa: as DLLs, o Main.orig, a pasta Data e a ErrorLog ficam ocultos.
+// A pasta do jogo fica limpa: as DLLs, o Main.orig e a pasta Data ficam ocultos. A ErrorLog fica visível.
 use crate::config;
 use crate::store::store;
 use serde_json::json;
@@ -22,7 +22,7 @@ const HIDDEN_GAME_FILES: &[&str] = &[
     "discord_game_sdk.dll", "awesomium.dll", "awesomium_process.exe", "icudt.dll",
     "msvcp140.dll", "vcruntime140.dll", "muplayer.exe", "Popup.exe",
 ];
-const HIDDEN_GAME_DIRS: &[&str] = &["Data", "ErrorLog"];
+const HIDDEN_GAME_DIRS: &[&str] = &["Data"];
 
 // Programa instalado (release). Em "tauri dev" a pasta do jogo vem do config.json.
 pub fn is_packaged() -> bool {
@@ -117,6 +117,7 @@ pub fn set_game_files_hidden(hidden: bool) {
         return;
     }
     let root = install_dir();
+    set_hidden(&root.join("ErrorLog"), false, true);
     for name in HIDDEN_GAME_FILES {
         set_hidden(&root.join(name), hidden, true);
     }

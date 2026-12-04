@@ -754,7 +754,7 @@ fn setup(tauri_app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let _ = APP.set(handle.clone());
     log_event("info", "AsgardMU started");
 
-    // Pasta do jogo limpa: DLLs, Data e ErrorLog ocultos
+    // Pasta do jogo limpa: DLLs e Data ocultos; ErrorLog visível
     dirs::set_game_files_hidden(true);
 
     // Idioma salvo, para o menu da bandeja e as notificações
