@@ -10,7 +10,8 @@
 // histórico; a decisão de banir fica com o administrador.
 //
 // As regras padrão podem ser trocadas por <jogo>\Data\Launcher\anti-cheat-rules.json
-// ({ processTokens, windowTokens }), sem recompilar o launcher.
+// ({ processTokens, windowTokens, allowProcessNames, allowPathTokens }), sem recompilar
+// o launcher. Programas permitidos (RivaTuner, MSI Afterburner) nunca fecham o jogo.
 use crate::logger::log_event;
 use crate::{config, dirs, game, i18n, sys, updater};
 use regex::Regex;
@@ -38,12 +39,41 @@ const DEFAULT_WINDOW_TOKENS: &[&str] = &[
     "wpe pro", "winject", "extreme injector",
 ];
 
+// Programas permitidos (overlay de FPS, monitor de hardware). Eles passam antes das regras.
+// Nome do processo: comparação EXATA (sem ".exe"), em minúsculas.
+const DEFAULT_ALLOW_PROCESS_NAMES: &[&str] = &[
+    // RivaTuner Statistics Server
+    "rtss", "rtsshooksloader", "rtsshooksloader64", "encoderserver", "encoderserver64",
+    // MSI Afterburner (instala e abre o RivaTuner)
+    "msiafterburner",
+];
+
+// Pasta do executável: SUBSTRING do caminho completo, em minúsculas.
+const DEFAULT_ALLOW_PATH_TOKENS: &[&str] = &[
+    "\\rivatuner statistics server\\",
+    "\\msi afterburner\\",
+];
+
 // Processo do jogo, para extrair os personagens ativos (título "... Name: X ...").
 const GAME_PROCESS_NAME: &str = "main";
 
 struct Rules {
     process_tokens: Vec<String>,
     window_tokens: Vec<String>,
+    allow_process_names: Vec<String>,
+    allow_path_tokens: Vec<String>,
+}
+
+impl Rules {
+    // true se o processo é de um programa permitido (nome exato ou pasta de instalação)
+    fn is_allowed(&self, name: &str, path: Option<&str>) -> bool {
+        if self.allow_process_names.iter().any(|allowed| allowed == name) {
+            return true;
+        }
+        let Some(path) = path else { return false };
+        let path = path.to_lowercase().replace('/', "\\");
+        self.allow_path_tokens.iter().any(|token| path.contains(token.as_str()))
+    }
 }
 
 struct Hit {
@@ -89,12 +119,15 @@ pub fn detect_characters() -> Vec<(String, u32)> {
     found
 }
 
-// Mescla as regras padrão com o JSON opcional: uma lista preenchida substitui a padrão.
+// Mescla as regras padrão com o JSON opcional: uma lista de proibidos preenchida substitui
+// a padrão. As listas de permitidos (allowProcessNames, allowPathTokens) SOMAM à padrão.
 fn load_rules() -> Rules {
     let defaults = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let mut rules = Rules {
         process_tokens: defaults(DEFAULT_PROCESS_TOKENS),
         window_tokens: defaults(DEFAULT_WINDOW_TOKENS),
+        allow_process_names: defaults(DEFAULT_ALLOW_PROCESS_NAMES),
+        allow_path_tokens: defaults(DEFAULT_ALLOW_PATH_TOKENS),
     };
     let file = dirs::game_dir().join("Data").join("Launcher").join("anti-cheat-rules.json");
     let Ok(text) = std::fs::read_to_string(&file) else {
@@ -128,7 +161,13 @@ fn load_rules() -> Rules {
     if !window.is_empty() {
         rules.window_tokens = window;
     }
+    rules.allow_process_names.extend(list("allowProcessNames").into_iter().map(|s| strip_exe_lower(&s)));
+    rules.allow_path_tokens.extend(list("allowPathTokens").into_iter().map(|s| s.replace('/', "\\")));
     rules
+}
+
+fn strip_exe_lower(name: &str) -> String {
+    name.strip_suffix(".exe").unwrap_or(name).to_string()
 }
 
 // Uma varredura. Retorna a lista de ofensores encontrados.
@@ -170,11 +209,16 @@ fn scan_once(rules: &Rules) -> Vec<Hit> {
             (None, Some(_)) => ("window", format!("title: {}", process.title)),
             (None, None) => continue,
         };
+        // Só lê o caminho de quem casou com uma regra (evita abrir todos os processos)
+        let path = sys::process_path(process.pid);
+        if rules.is_allowed(&name, path.as_deref()) {
+            continue;
+        }
         hits.push(Hit {
             detection_type,
             offender_name: if process.name.is_empty() { "(desconhecido)".to_string() } else { process.name.clone() },
             offender_detail: detail,
-            offender_path: sys::process_path(process.pid),
+            offender_path: path,
             characters: characters.clone(),
         });
     }
@@ -243,4 +287,39 @@ pub fn start() {
             tokio::time::sleep(interval).await;
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn default_rules() -> Rules {
+        let defaults = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        Rules {
+            process_tokens: defaults(DEFAULT_PROCESS_TOKENS),
+            window_tokens: defaults(DEFAULT_WINDOW_TOKENS),
+            allow_process_names: defaults(DEFAULT_ALLOW_PROCESS_NAMES),
+            allow_path_tokens: defaults(DEFAULT_ALLOW_PATH_TOKENS),
+        }
+    }
+
+    #[test]
+    fn rivatuner_is_allowed() {
+        let rules = default_rules();
+        for name in ["rtss", "rtsshooksloader64", "encoderserver64", "msiafterburner"] {
+            assert!(rules.is_allowed(name, None), "{name}");
+        }
+        // Qualquer programa da pasta do RivaTuner (ex.: um auxiliar com "injector" no nome)
+        let path = r"C:\Program Files (x86)\RivaTuner Statistics Server\RTSSInjector.exe";
+        assert!(rules.is_allowed("rtssinjector", Some(path)));
+        assert!(rules.is_allowed("rtssinjector", Some(&path.replace('\\', "/"))));
+    }
+
+    #[test]
+    fn cheats_are_not_allowed() {
+        let rules = default_rules();
+        assert!(!rules.is_allowed("cheatengine-x86_64", Some(r"C:\Program Files\Cheat Engine 7.5\cheatengine-x86_64.exe")));
+        // O nome do RivaTuner só vale por inteiro
+        assert!(!rules.is_allowed("rtss_injector", Some(r"C:\Temp\rtss_injector.exe")));
+    }
 }
