@@ -166,7 +166,8 @@ class GameSettings {
     getDefaultSettings() {
         return {
             resolution: 11, // DevModeIndex padrão do LauncherOption.if
-            windowMode: 1, // Window mode
+            windowMode: 1, // Sempre janela (sem tela cheia)
+            windowless: 0, // 1 = janela sem moldura
             musicOnOFF: 1, // Music enabled
             soundOnOFF: 1, // Sound enabled
             volumeLevel: 10, // Max volume
@@ -185,7 +186,7 @@ class GameSettings {
         this.fillResolutions(ratio, saved ? saved.index : null);
 
         // Apply display mode
-        const displayMode = settings.windowMode === 1 ? 'window' : 'fullscreen';
+        const displayMode = settings.windowless === 1 ? 'windowless' : 'window';
         const displayRadio = document.querySelector(`input[name="displayMode"][value="${displayMode}"]`);
         if (displayRadio) displayRadio.checked = true;
 
@@ -244,7 +245,8 @@ class GameSettings {
         // Display mode
         const selectedDisplayMode = document.querySelector('input[name="displayMode"]:checked');
         if (selectedDisplayMode) {
-            settings.windowMode = selectedDisplayMode.value === 'window' ? 1 : 0;
+            settings.windowMode = 1;
+            settings.windowless = selectedDisplayMode.value === 'windowless' ? 1 : 0;
         }
 
         // Audio settings
