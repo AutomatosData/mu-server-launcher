@@ -274,6 +274,10 @@ pub fn start() {
     if ACTIVE.swap(true, Ordering::SeqCst) {
         return;
     }
+    if !config::ANTICHEAT_ENABLED {
+        log_event("info", "[AntiCheat] Desligado (config::ANTICHEAT_ENABLED = false)".to_string());
+        return;
+    }
     let interval = Duration::from_millis(config::ANTICHEAT_SCAN_INTERVAL_MS);
     log_event("info", format!("[AntiCheat] Monitoramento iniciado (intervalo {} ms)", interval.as_millis()));
     tauri::async_runtime::spawn(async move {

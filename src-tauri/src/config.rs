@@ -19,6 +19,8 @@ pub const MANIFEST_NAME: &str = "update.json";
 
 // Token igual à variável ANTICHEAT_TOKEN / CRASH_REPORT_TOKEN do site (vazio = sem cabeçalho)
 pub const ANTICHEAT_TOKEN: &str = "";
+// false = o launcher não varre processos nem fecha o jogo (anti-cheat desligado)
+pub const ANTICHEAT_ENABLED: bool = false;
 pub const ANTICHEAT_SCAN_INTERVAL_MS: u64 = 7000;
 pub const CRASH_TOKEN: &str = "";
 
