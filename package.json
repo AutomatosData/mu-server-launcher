@@ -1,6 +1,6 @@
 {
   "name": "asgardmu-launcher",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "AsgardMU - Launcher",
   "private": true,
   "scripts": {
