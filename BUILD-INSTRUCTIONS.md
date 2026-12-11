@@ -38,7 +38,7 @@ A versão vem do `package.json`. O `tauri.conf.json` lê esse valor.
 | `game.rs` | Abre o `main.exe` com o token (`-k`, `-a`) e fecha o jogo. |
 | `anticheat.rs` | Varredura de processos e janelas; registro no site. |
 | `crash.rs` | Relatório de crash (envio automático; janela se o envio falhar). |
-| `help.rs` | F1 no jogo abre o whitepaper. |
+| `help.rs` | F1 no jogo abria o whitepaper. Desligado desde 2026-12-11 (o F1 abre o Guia dentro do jogo); fica só para o debug. |
 | `options.rs` | `LauncherOption.if` e registro `HKCU\Software\Webzen\Mu\Config`. |
 | `dirs.rs` | Pasta do jogo e arquivos ocultos. |
 | `sys.rs` | Chamadas ao Windows (processos, janelas, monitor, ID da máquina). |

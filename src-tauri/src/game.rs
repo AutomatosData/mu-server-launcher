@@ -4,7 +4,7 @@
 // e a AsgardCustom.dll (Asgard-Mu-ServerS21/AsgardCustom, LAUNCH) confere o código e a hora.
 // Sem eles o main.exe mostra uma mensagem e fecha. O main.exe também fica oculto na pasta.
 use crate::logger::log_event;
-use crate::{anticheat, config, crash, dirs, help, i18n, language_pack, options, sys};
+use crate::{anticheat, config, crash, dirs, i18n, language_pack, options, sys};
 use serde_json::{json, Value};
 use std::os::windows::ffi::OsStrExt;
 use windows::core::{PCWSTR, PWSTR};
@@ -140,9 +140,9 @@ pub fn launch() -> Value {
         tauri::async_runtime::spawn(crash::on_game_exit(pid, code, started_at));
     });
 
-    // Anti-cheat local e F1 (whitepaper) enquanto o jogo roda
+    // Anti-cheat local enquanto o jogo roda. O F1 do launcher (help.rs) não liga mais:
+    // o F1 abre o Guia dentro do jogo (GuideWindow.lua do cliente)
     anticheat::start();
-    help::start();
 
     json!({ "success": true })
 }

@@ -1,4 +1,6 @@
 // Atalho F1 do jogo: abre o whitepaper do site numa janela do launcher.
+// DESLIGADO desde 2026-12-11: o F1 abre o Guia dentro do jogo (GuideWindow.lua do cliente)
+// e game.rs não chama mais start(). Só o debug (asgard-debug.txt "help") ainda abre a janela.
 //
 // Uma thread observa a janela em primeiro plano. O launcher registra o F1 só enquanto o
 // jogo está em foco, para não roubar a tecla de outros programas. Com a janela do
@@ -54,6 +56,7 @@ fn set_shortcut(shortcut: Shortcut, enabled: bool) {
 }
 
 // Começa a observar a janela em primeiro plano (uma vez; continua até o launcher fechar)
+#[cfg_attr(not(debug_assertions), allow(dead_code))]
 pub fn start() {
     if WATCHING.swap(true, Ordering::SeqCst) {
         return;
